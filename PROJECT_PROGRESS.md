@@ -1,5 +1,15 @@
 # Project Progress - SAM_UI (2026-Q4)
 
+## Q4 release merged into master (SAM_UI#249) - 2026-12-29
+
+- **PR/status:** [SAM_UI#249](https://github.com/SAM-BIM/SAM_UI/pull/249) merged into `master` at `3653cdb178d35abf775d5f202785172daa24056e` on 2026-12-29.
+- **Work:** promoted `release/2026-Q4` (`284449f66d6b123e0c6b376d6eeb7e887efc2312`) into `master` with a merge commit. The merge tree equals the release tree.
+- **Before the release:** [SAM_UI#248](https://github.com/SAM-BIM/SAM_UI/pull/248) merged into `sow/2026-Q4` at `e456000e997dcac60dc47f709cc005f428fcaca3` (SPDX header on `SimulateWindow.xaml.cs`, comments only).
+- **Decisions:** the release branch is `sow/2026-Q4` without the internal agent and continuity files; other internal-looking documentation is retained, and non-essential documentation housekeeping is deferred to Q1 (owner, 2026-12-29).
+- **Validation:** push-to-`master` runs on the merge commit: [Build (Windows) success](https://github.com/SAM-BIM/SAM_UI/actions/runs/52553263659). That build takes its dependencies from `sow/2026-Q4`, which is product-equivalent to the released trees.
+- **Remaining gaps:** Not done, as instructed: installer, tags, publication, deployment, quarter freeze, Q1 bootstrap. `sow/2026-Q4` and `release/2026-Q4` are kept.
+- **Follow-up:** none for this merge. Installer, tags and publication remain a separate owner decision.
+
 ## Q4 Simulation dialog consistency (#246) closeout - 2026-10-20
 
 - **Status:** PR SAM_UI#246 merged into `sow/2026-Q4`, merge SHA `a3ea6bb6`, tested head `dbfd86d1` (final PR checks `build` and `spdx` green). The owner approved the merge in chat. Independent UI-quality task, not S07 or a roadmap stage.
