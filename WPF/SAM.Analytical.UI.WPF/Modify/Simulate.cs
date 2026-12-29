@@ -11,6 +11,7 @@ using SAM.Core.Windows.WPF;
 using SAM.Weather;
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -148,9 +149,11 @@ namespace SAM.Analytical.UI.WPF
                 Sizing = simulateWindow.Sizing,
                 UseWidths = simulateWindow.UseWidths,
                 SolarCalculationMethod = simulateWindow.SolarCalculationMethod,
+                DirectT3D = simulateWindow.DirectT3D,
                 UpdateConstructionLayersByPanelType = simulateWindow.UpdateConstructionLayersByPanelType,
                 TextMap = simulateWindow.SelectedTextMap,
                 WeatherData = simulateWindow.SelectedWeatherData,
+                WeatherFilePath = simulateWindow.SelectedWeatherDataPath,
                 ZoneCategory = simulateWindow.SelectedZoneCategory,
                 Simulate = simulateWindow.Simulate,
 
@@ -197,7 +200,11 @@ namespace SAM.Analytical.UI.WPF
         /// <see cref="SimulatePartO(UIAnalyticalModel, PartORun, PartOSimulationCase)"/> with the TAS workflow step
         /// supplied - the one seam <see cref="RunPartOSimulation"/> already has, for a test. Null is TAS.
         /// </summary>
-        internal static PartOSimulationOutcome SimulatePartO(UIAnalyticalModel uIAnalyticalModel, PartORun partORun, PartOSimulationCase partOSimulationCase, PartOWorkflowRunner partOWorkflowRunner)
+        /// <param name="replaceExistingResults">
+        /// The person confirmed replacing another run's results in this case's folder. They are removed here - just before
+        /// TAS starts, and only now, so a review cancelled after confirming leaves every file in place.
+        /// </param>
+        internal static PartOSimulationOutcome SimulatePartO(UIAnalyticalModel uIAnalyticalModel, PartORun partORun, PartOSimulationCase partOSimulationCase, PartOWorkflowRunner partOWorkflowRunner, bool replaceExistingResults = false)
         {
             AnalyticalModel analyticalModel = partORun?.State == PartORunState.Prepared ? partORun.AnalyticalModel_Prepared : null;
 
@@ -220,6 +227,7 @@ namespace SAM.Analytical.UI.WPF
             simulateOptions.WeatherData = new WeatherData(partOSimulationCase.WeatherData);
             simulateOptions.OutputDirectory = partOSimulationCase.OutputDirectory;
             simulateOptions.SolarCalculationMethod = partOSimulationCase.SolarCalculationMethod;
+            simulateOptions.DirectT3D = partOSimulationCase.DirectT3D;
 
             //Remembered under the Part O key, exactly as the dialog's OK remembered it.
             ActiveSetting.Setting.SetValue(AnalyticalSettingParameter.SimulateOptions_PartO, simulateOptions);
@@ -244,15 +252,89 @@ namespace SAM.Analytical.UI.WPF
                 Sizing = simulateOptions.Sizing,
                 UseWidths = simulateOptions.UseWidths,
                 SolarCalculationMethod = simulateOptions.SolarCalculationMethod,
+                DirectT3D = simulateOptions.DirectT3D,
                 UpdateConstructionLayersByPanelType = simulateOptions.UpdateConstructionLayersByPanelType,
                 TextMap = null,
                 WeatherData = simulateOptions.WeatherData,
                 ZoneCategory = null,
                 Simulate = simulateOptions.Simulate,
                 PartOOutputCase = PartOOutputPaths.CaseOf(partORun.PreparationContext),
+                ReplaceExistingResults = replaceExistingResults,
             };
 
             return Simulate(uIAnalyticalModel, partORun, analyticalModel, simulateInputs, true, partOWorkflowRunner);
+        }
+
+        /// <summary>Keeps a TAS run's exception on its record (S03) and returns false, so an exception filter that calls it never catches.</summary>
+        private static bool RecordException(TasSimulationRun? tasSimulationRun, Exception exception)
+        {
+            if (tasSimulationRun is not null)
+            {
+                tasSimulationRun.Exception = exception;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Writes a TAS run's record beside its TBD (S03), its provenance collected by <paramref name="provenance"/>. Called from a finally:
+        /// neither collecting the provenance nor writing the file may change how the run ended, so a failure of either is only a note on the
+        /// record (and on the record's absence, nothing).
+        /// </summary>
+        internal static void WriteTasSimulationManifest(TasSimulationRun tasSimulationRun, Func<SimulationRunProvenance> provenance)
+        {
+            tasSimulationRun.FinishedUtc = DateTime.UtcNow;
+
+            try
+            {
+                tasSimulationRun.Provenance = provenance();
+            }
+            catch (Exception exception)
+            {
+                tasSimulationRun.Notes.Add("Warning: the run provenance could not be collected: " + exception.GetType().Name + ": " + exception.Message);
+            }
+
+            if (string.IsNullOrWhiteSpace(tasSimulationRun.Directory) || string.IsNullOrWhiteSpace(tasSimulationRun.ProjectName) || !System.IO.Directory.Exists(tasSimulationRun.Directory))
+            {
+                return;
+            }
+
+            string path = TasSimulationRun.ManifestPathOf(tasSimulationRun.Directory!, tasSimulationRun.ProjectName!);
+            try
+            {
+                System.IO.File.WriteAllText(path, tasSimulationRun.ToJson());
+                tasSimulationRun.ManifestPath = path;
+            }
+            catch (Exception exception)
+            {
+                tasSimulationRun.Notes.Add("Warning: the run record could not be written: " + exception.GetType().Name + ": " + exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// The ordinary command's core (Energy Simulation / Run Simulation &gt; Tas: no Part O run, no case folder), quiet, with the dialog's
+        /// weather given and the TAS workflow step supplied - for a test of what that core records (S03). Full year, sizing and unmet hours,
+        /// the TAS solar calculation with Direct T3D, no exports. Null <paramref name="partOWorkflowRunner"/> is TAS.
+        /// </summary>
+        internal static PartOSimulationOutcome Simulate(UIAnalyticalModel uIAnalyticalModel, string projectName, string outputDirectory, WeatherData weatherData, string? weatherFilePath, PartOWorkflowRunner partOWorkflowRunner)
+        {
+            SimulateInputs simulateInputs = new()
+            {
+                ProjectName = projectName,
+                OutputDirectory = outputDirectory,
+                UnmetHours = true,
+                FullYearSimulation = true,
+                FullYearSimulation_From = 1,
+                FullYearSimulation_To = 365,
+                Sizing = true,
+                SolarCalculationMethod = SolarCalculationMethod.TAS,
+                DirectT3D = true,
+                WeatherData = weatherData,
+                WeatherFilePath = weatherFilePath,
+                Simulate = true,
+            };
+
+            return Simulate(uIAnalyticalModel, null, uIAnalyticalModel?.JSAMObject, simulateInputs, true, partOWorkflowRunner);
         }
 
         /// <summary>What the Simulate dialog hands back, as values - so the dialog path and the Hub path share one core.</summary>
@@ -272,11 +354,19 @@ namespace SAM.Analytical.UI.WPF
             public bool Sizing;
             public bool UseWidths;
             public SolarCalculationMethod SolarCalculationMethod;
+            public bool DirectT3D;
             public bool UpdateConstructionLayersByPanelType;
             public TextMap TextMap;
             public WeatherData WeatherData;
+
+            /// <summary>The file <see cref="WeatherData"/> was read from in the Simulate dialog; null for the model's or a remembered weather (S03 provenance only).</summary>
+            public string WeatherFilePath;
+
             public string ZoneCategory;
             public bool Simulate;
+
+            /// <summary>Another run's results in the case folder are to be replaced (confirmed by the person); see <see cref="SimulatePartO"/>.</summary>
+            public bool ReplaceExistingResults;
 
             /// <summary>
             /// The Part O case this run is, where it is the guided Part O route - and then
@@ -321,13 +411,26 @@ namespace SAM.Analytical.UI.WPF
                 PartOOutputPaths partOOutputPaths = PartOOutputPaths.Create(outputDirectory, partOOutputCase);
                 if (partOOutputPaths is not null)
                 {
-                    string refusal_Directories = partORun is null
-                        ? partOOutputPaths.TryCreateDirectories()
-                        : partOOutputPaths.TryClaimRun(partORun.Guid_OutputRun, caseKey: Query.PartOSimulationCaseKey(new PartOSimulationCase
+                    string refusal_Directories;
+                    if (partORun is null)
+                    {
+                        refusal_Directories = partOOutputPaths.TryCreateDirectories();
+                    }
+                    else
+                    {
+                        string caseKey = Query.PartOSimulationCaseKey(new PartOSimulationCase
                         {
                             WeatherData = simulateInputs.WeatherData,
                             SolarCalculationMethod = simulateInputs.SolarCalculationMethod,
-                        }));
+                            DirectT3D = simulateInputs.DirectT3D,
+                        });
+
+                        //A replacement the person confirmed: the case's generated files go now, then the folder is claimed
+                        //for this run. Otherwise the claim refuses another run's evidence, as it always did.
+                        refusal_Directories = simulateInputs.ReplaceExistingResults
+                            ? partOOutputPaths.TryReplaceGenerated(out int _) ?? partOOutputPaths.TryClaimRun(partORun.Guid_OutputRun, replaceExisting: true, caseKey: caseKey)
+                            : partOOutputPaths.TryClaimRun(partORun.Guid_OutputRun, caseKey: caseKey);
+                    }
                     if (refusal_Directories is not null)
                     {
                         partOSimulationOutcome.Ran = true;
@@ -424,6 +527,8 @@ namespace SAM.Analytical.UI.WPF
                 Sizing = sizing,
                 UseWidths = useWidths,
                 UpdateConstructionLayersByPanelType = updateConstructionLayersByPanelType,
+
+                DirectT3D = simulateInputs.DirectT3D,
             };
 
             DateTime dateTime = DateTime.Now;
@@ -454,13 +559,66 @@ namespace SAM.Analytical.UI.WPF
             // closed. A dialog per space would be unusable on a block of flats.
             List<string> notes_Simulate = [];
 
+            // S01b: a simulation that started, was not cancelled and returned no model - a TAS refusal (TAS-SIM-001) or any other
+            // workflow failure. Decided from the workflow's own return, never from files in the output folder, so a TSD or JSON an
+            // earlier run left there cannot make it look complete. failure_Simulation is what the workflow reported, or null.
+            bool simulationFailed = false;
+            string? failure_Simulation = null;
+
             if(simulateInputs.Simulate)
             {
                 // The whole path to a TSD - materials, construction layers, the TBD, the solar calculation,
                 // the zones, the shading, the workflow - and the Part O arming that goes before it. Extracted
                 // so an Iteration 2B optimisation can repeat this exact case over a changed design without a
                 // second copy of it existing to drift. See Modify.RunPartOSimulation.
-                AnalyticalModel analyticalModel_Workflow = Modify.RunPartOSimulation(analyticalModel, partOSimulationContext, projectName, partORun, CancellationToken.None, out path_TBD, out string _, out cancelled, out workflowSimulatedFullYear, out List<string> notes_Simulation, out string refusal_Simulation, null, partOWorkflowRunner);
+                // S03: the ordinary command (Energy Simulation, Run Simulation > Tas) records each run - its outcome, files and provenance -
+                // beside the TBD. Not the Part O routes, whose case folders and run records are their own.
+                TasSimulationRun? tasSimulationRun = partORun is null && simulateInputs.PartOOutputCase is null
+                    ? new TasSimulationRun
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 8),
+                        StartedUtc = DateTime.UtcNow,
+                        Directory = outputDirectory,
+                        SourcePath = uIAnalyticalModel.Path,
+                        ProjectName = projectName,
+                        ModelName = analyticalModel_Source.Name,
+                        ModelGuid = analyticalModel_Source.Guid,
+                    }
+                    : null;
+
+                AnalyticalModel analyticalModel_Workflow = null;
+                List<string> notes_Simulation = null;
+                string refusal_Simulation = null;
+                string path_TSD_Run = null;
+                WorkflowSettings? workflowSettings_Run = null;
+                try
+                {
+                    analyticalModel_Workflow = Modify.RunPartOSimulation(analyticalModel, partOSimulationContext, projectName, partORun, CancellationToken.None, out path_TBD, out path_TSD_Run, out cancelled, out workflowSimulatedFullYear, out notes_Simulation, out refusal_Simulation, out failure_Simulation, out workflowSettings_Run, null, partOWorkflowRunner);
+                }
+                catch (Exception exception) when (RecordException(tasSimulationRun, exception))
+                {
+                    // Never reached: the filter only records the exception and returns false, so it propagates exactly as before.
+                    throw;
+                }
+                finally
+                {
+                    if (tasSimulationRun is not null)
+                    {
+                        tasSimulationRun.TbdPath = path_TBD != null && System.IO.File.Exists(path_TBD) ? path_TBD : null;
+                        tasSimulationRun.TsdPath = path_TSD_Run != null && System.IO.File.Exists(path_TSD_Run) ? path_TSD_Run : null;
+                        tasSimulationRun.Refusal = refusal_Simulation;
+                        tasSimulationRun.Failure = failure_Simulation;
+                        if (notes_Simulation is not null)
+                        {
+                            tasSimulationRun.Notes.AddRange(notes_Simulation);
+                        }
+
+                        tasSimulationRun.Status = TasSimulationRun.StatusOf(analyticalModel_Workflow is not null, cancelled, refusal_Simulation, tasSimulationRun.Exception);
+
+                        JsonObject inputs = Query.TasRunInputs(simulateInputs.Simulate, fullYearSimulation, fullYearSimulation_From, fullYearSimulation_To, sizing, unmetHours, useWidths, solarCalculationMethod, simulateInputs.DirectT3D, updateConstructionLayersByPanelType, createTM59, createSAP, createTPD, createPartL, printRoomDataSheets, zoneCategory);
+                        WriteTasSimulationManifest(tasSimulationRun, () => Query.TasRunProvenance(analyticalModel_Source, weatherData, simulateInputs.WeatherFilePath, workflowSettings_Run, inputs, SimulationRunProvenance.TasComServerCommand()));
+                    }
+                }
 
                 notes_Simulate.AddRange(notes_Simulation);
 
@@ -478,6 +636,8 @@ namespace SAM.Analytical.UI.WPF
 
                     return partOSimulationOutcome;
                 }
+
+                simulationFailed = !cancelled && analyticalModel_Workflow == null;
 
                 if (!cancelled && analyticalModel_Workflow != null)
                 {
@@ -612,7 +772,8 @@ namespace SAM.Analytical.UI.WPF
                 }
             }
 
-            if(!cancelled && createTPD)
+            // Not after a failed simulation: the TSD at this path is then the refusal's stub or an earlier run's, never this run's.
+            if(!cancelled && !simulationFailed && createTPD)
             {
                 string directory = System.IO.Path.GetDirectoryName(path_TBD);
                 string fileName = System.IO.Path.GetFileNameWithoutExtension(path_TBD);
@@ -655,6 +816,10 @@ namespace SAM.Analytical.UI.WPF
             {
                 message = "Simulation cancelled.";
             }
+            else if (simulationFailed)
+            {
+                message = Query.TasSimulationFailedMessage(failure_Simulation, createSAP || createTM59 || createPartL, converted, createTPD, partORun is null);
+            }
             else
             {
                 message = converted ? "Model successfuly converted." : "Model could not be converted.";
@@ -685,6 +850,7 @@ namespace SAM.Analytical.UI.WPF
             }
 
             partOSimulationOutcome.Cancelled = cancelled;
+            partOSimulationOutcome.Failure = simulationFailed ? failure_Simulation ?? Query.TasSimulationFailedNoDetail : null;
             partOSimulationOutcome.Elapsed = timeSpan;
             partOSimulationOutcome.Message = message;
             partOSimulationOutcome.Notes.AddRange(notes_Simulate);
@@ -695,7 +861,14 @@ namespace SAM.Analytical.UI.WPF
             //everything this box said - without an OK to click on success.
             if (!quiet)
             {
-                MessageBox.Show(message);
+                if (simulationFailed)
+                {
+                    MessageBox.Show(message, "Simulation failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                else
+                {
+                    MessageBox.Show(message);
+                }
             }
 
             // The Part O case NEVER replaces the open model: the window stays on the design model, and the result is
@@ -705,7 +878,10 @@ namespace SAM.Analytical.UI.WPF
             // null, and pushing that back would replace the model the user still has open with nothing. Not
             // adopting it really does leave the loaded model untouched, because everything above this point
             // worked on the copy taken before the first mutation.
-            if (partORun is null && !cancelled && analyticalModel != null)
+            //
+            // A failed simulation is not adopted either (S01b): it added no results, and replacing the open model would present the
+            // results it already held as if this run had produced them.
+            if (partORun is null && !cancelled && !simulationFailed && analyticalModel != null)
             {
                 uIAnalyticalModel.SetJSAMObject(analyticalModel, new FullModification());
             }

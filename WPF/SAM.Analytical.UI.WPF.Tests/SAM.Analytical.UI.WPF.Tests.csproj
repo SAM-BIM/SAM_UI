@@ -81,6 +81,35 @@
     <Reference Include="SAM.Units">
       <HintPath>..\..\..\SAM\build\SAM.Units.dll</HintPath>
     </Reference>
+    <!-- Simulate > Optimisation (TasOptimisation*Tests): the SAM_Tas GenOpt objects the window builds and the SAM.Math
+         kernel types it presents. SAM.Math is aliased exactly as in SAM.Analytical.UI.WPF, so this project's
+         unqualified Math.* keeps meaning System.Math. -->
+    <Reference Include="SAM.Analytical.Tas.GenOpt">
+      <HintPath>..\..\..\SAM_Tas\build\SAM.Analytical.Tas.GenOpt.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Math">
+      <HintPath>..\..\..\SAM\build\SAM.Math.dll</HintPath>
+      <Aliases>SAMMath</Aliases>
+    </Reference>
+    <!-- The definition the Design Optimisation form edits (SAM.Core.Optimisation) and its diagnostics. -->
+    <Reference Include="SAM.Core.Optimisation">
+      <HintPath>..\..\..\SAM\build\SAM.Core.Optimisation.dll</HintPath>
+    </Reference>
+    <!-- Simulate > OpenStudio Simulation (SAM_UI#229): the tests pass SAM_OpenStudio's result set through AddOpenStudioResults and
+         ask SAM.Core.OpenStudio where openstudio.exe is. Re-declared here for compilation, like the references above. -->
+    <Reference Include="SAM.Analytical.OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\SAM.Analytical.OpenStudio.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Core.OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\SAM.Core.OpenStudio.dll</HintPath>
+    </Reference>
+    <!-- Compare Tas / OpenStudio (SAM_UI#231): the tests read SAM_Validation's comparison result directly to prove the view shows it as is. -->
+    <Reference Include="SAM.Analytical.Benchmark">
+      <HintPath>..\..\..\SAM_Validation\build\SAM.Analytical.Benchmark.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Analytical.Benchmark.Compare">
+      <HintPath>..\..\..\SAM_Validation\build\SAM.Analytical.Benchmark.Compare.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
@@ -90,5 +119,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SAM.Analytical.UI.WPF\SAM.Analytical.UI.WPF.csproj" />
+    <!-- SAM_Tas' protocol stand-in for TasGenExecute.exe (SAM_Tas#86), a real child process that follows the Gate T
+         protocol, copied next to this assembly. The Optimisation tests run GenOptDocument.RunNative end to end through
+         it, so no Tas, licence or COM is needed. The pattern of SAM_Tas_Grasshopper#11. -->
+    <ProjectReference Include="..\..\..\SAM_Tas\SAM_Tas\SAM.Analytical.Tas.GenOpt.Tests.StubTasGenExecute\SAM.Analytical.Tas.GenOpt.Tests.StubTasGenExecute.csproj" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,7 @@
-﻿using SAM.Core;
+﻿// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2020–2026 Michal Dengusiak & Jakub Ziolkowski and contributors
+
+using SAM.Core;
 using SAM.Weather;
 using System.Collections.Generic;
 using System.Windows;
@@ -36,6 +39,14 @@ namespace SAM.Analytical.UI.WPF
             set
             {
                 simulateControl.WeatherData = value;
+            }
+        }
+
+        public string? SelectedWeatherDataPath
+        {
+            get
+            {
+                return simulateControl.SelectedWeatherDataPath;
             }
         }
 
@@ -256,6 +267,19 @@ namespace SAM.Analytical.UI.WPF
             set
             {
                 simulateControl.SolarCalculationMethod = value;
+            }
+        }
+
+        public bool DirectT3D
+        {
+            get
+            {
+                return simulateControl.DirectT3D;
+            }
+
+            set
+            {
+                simulateControl.DirectT3D = value;
             }
         }
 

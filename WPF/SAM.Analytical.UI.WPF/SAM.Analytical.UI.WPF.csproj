@@ -98,6 +98,24 @@
     <Reference Include="SAM.Analytical.Tas.TM59">
       <HintPath>..\..\..\SAM_Tas\build\SAM.Analytical.Tas.TM59.dll</HintPath>
     </Reference>
+    <!-- Simulate > Optimisation: SAM_Tas' GenOptDocument.RunNative over the SAM.Math optimisation kernel. The
+         optimisation, the Variables.txt/TasGenExecute protocol, retries and validation all live there; this
+         assembly only builds the document from the window and presents the kernel's progress and result.
+         SAM.Math is referenced under an extern alias: as a global namespace it would capture every unqualified
+         Math.Min/Abs/Round in this assembly's SAM.* namespaces, which mean System.Math. Only the optimisation files
+         import it (extern alias SAMMath). -->
+    <Reference Include="SAM.Analytical.Tas.GenOpt">
+      <HintPath>..\..\..\SAM_Tas\build\SAM.Analytical.Tas.GenOpt.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Math">
+      <HintPath>..\..\..\SAM\build\SAM.Math.dll</HintPath>
+      <Aliases>SAMMath</Aliases>
+    </Reference>
+    <!-- The Design Optimisation form edits a SAM.Core.Optimisation definition (schema sam.optimisation/1), which
+         SAM_Tas runs through ToGenOptDocument. The examples are that library's own fixtures (Resources\Optimisation). -->
+    <Reference Include="SAM.Core.Optimisation">
+      <HintPath>..\..\..\SAM\build\SAM.Core.Optimisation.dll</HintPath>
+    </Reference>
     <Reference Include="SAM.Architectural">
       <HintPath>..\..\..\SAM\build\SAM.Architectural.dll</HintPath>
     </Reference>
@@ -149,7 +167,51 @@
     <Reference Include="SAM.Weather.Tas">
       <HintPath>..\..\..\SAM_Tas\build\SAM.Weather.Tas.dll</HintPath>
     </Reference>
+    <!-- Simulate > OpenStudio Simulation (SAM_UI#229): SAM_OpenStudio's own convert/run/results pipeline, from its x64 build
+         (SAM_Deploy and CI build SAM_OpenStudio with Platform=x64 before SAM_UI). OpenStudio.dll is the bindings' managed,
+         platform-neutral (IL-only) assembly, so this AnyCPU project references it directly instead of through the OpenStudio
+         package, whose targets refuse an AnyCPU build. System.Data.SQLite.dll and SAM.Core.SQLite.dll come along as
+         dependencies of SAM.Analytical.OpenStudio.dll; the native files are copied by SAMOpenStudioNativeFiles below. -->
+    <Reference Include="OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\OpenStudio.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Analytical.OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\SAM.Analytical.OpenStudio.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Core.OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\SAM.Core.OpenStudio.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Geometry.OpenStudio">
+      <HintPath>..\..\..\SAM_OpenStudio\build\SAM.Geometry.OpenStudio.dll</HintPath>
+    </Reference>
+    <!-- Simulate > Compare Tas / OpenStudio (SAM_UI#231): SAM_Validation's B1a schema and its comparator library (SAM#211). Every
+         comparison, band, gate and report comes from these; SAM_UI only lays them out. Built before SAM_UI by CI. -->
+    <Reference Include="SAM.Analytical.Benchmark">
+      <HintPath>..\..\..\SAM_Validation\build\SAM.Analytical.Benchmark.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Analytical.Benchmark.Compare">
+      <HintPath>..\..\..\SAM_Validation\build\SAM.Analytical.Benchmark.Compare.dll</HintPath>
+    </Reference>
   </ItemGroup>
+  <!-- The x64 native side of OpenStudio and of System.Data.SQLite, which no reference resolves: without them the first OpenStudio
+       call throws DllNotFoundException at run time. As None items with CopyToOutputDirectory they also reach every project that
+       references this one (the applications, the tests). The SQLite interop keeps the NuGet runtimes\win-x64\native layout that
+       System.Data.SQLite's loader probes (see SAM.Analytical.OpenStudio.csproj, SAMCopySQLiteAssets). -->
+  <PropertyGroup>
+    <SAMOpenStudioBuildDir>$(MSBuildThisFileDirectory)..\..\..\SAM_OpenStudio\build\</SAMOpenStudioBuildDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <SAMOpenStudioNativeFile Include="$(SAMOpenStudioBuildDir)openstudiolib.dll" />
+    <SAMOpenStudioNativeFile Include="$(SAMOpenStudioBuildDir)openstudio_csharp.dll" />
+    <SAMOpenStudioNativeFile Include="$(SAMOpenStudioBuildDir)openstudio_model_csharp.dll" />
+    <SAMOpenStudioNativeFile Include="$(SAMOpenStudioBuildDir)openstudio_translators_csharp.dll" />
+    <SAMOpenStudioNativeFile Include="$(SAMOpenStudioBuildDir)runtimes\win-x64\native\SQLite.Interop.dll" Link="runtimes\win-x64\native\SQLite.Interop.dll" />
+    <None Include="@(SAMOpenStudioNativeFile)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <!-- Fail the build rather than produce an application whose OpenStudio command cannot load. -->
+  <Target Name="SAMCheckOpenStudioNativeFiles" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('%(SAMOpenStudioNativeFile.FullPath)')" Text="%(SAMOpenStudioNativeFile.FullPath) is missing: build SAM_OpenStudio with Platform=x64 before SAM_UI (Simulate &gt; OpenStudio Simulation needs it at run time)." />
+  </Target>
   <ItemGroup>
     <PackageReference Include="HelixToolkit.Wpf">
       <Version>2.27.0</Version>
@@ -169,6 +231,12 @@
          build\ (and so into the installed %APPDATA%\SAM). Keep it at the version SAM.Core.Reporting.Pdf is built
          against: 6.2.0, the PDFsharp that SAM_Revit also uses. -->
     <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Simulate > Optimisation examples: byte-for-byte copies of SAM's SAM.Tests/Golden/Optimisation fixtures
+         (TasOptimisationInputTests checks they still are). -->
+    <EmbeddedResource Include="Resources\Optimisation\systems-demo-golden-section.json" LogicalName="SAM.Analytical.UI.WPF.Optimisation.systems-demo-golden-section.json" />
+    <EmbeddedResource Include="Resources\Optimisation\systems-demo-hooke-jeeves.json" LogicalName="SAM.Analytical.UI.WPF.Optimisation.systems-demo-hooke-jeeves.json" />
   </ItemGroup>
   <ItemGroup>
     <!-- Licences that must accompany the renderer: Noto Sans (SIL OFL 1.1, embedded in SAM.Core.Reporting.Pdf.dll;

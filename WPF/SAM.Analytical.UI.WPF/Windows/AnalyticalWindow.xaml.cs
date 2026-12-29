@@ -57,6 +57,9 @@ namespace SAM.Analytical.UI.WPF.Windows
         /// </para>
         /// </summary>
         private readonly PartORun partORun = new();
+
+        /// <summary>The engine last chosen in Run Simulation, offered again next time.</summary>
+        private SimulationEngineChoice runSimulationChoice = SimulationEngineChoice.Tas;
         
         public AnalyticalWindow()
         {
@@ -625,203 +628,225 @@ namespace SAM.Analytical.UI.WPF.Windows
 
             Icon = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM);
 
-            RibbonButton_OpenAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Open);
+            RibbonButton_OpenAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelImport);
             RibbonButton_OpenAnalyticalModel.Click += RibbonButton_OpenAnalyticalModel_Click;
 
-            RibbonButton_NewAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_New);
+            RibbonButton_NewAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelCreate);
             RibbonButton_NewAnalyticalModel.Click += RibbonButton_NewAnalyticalModel_Click;
 
-            RibbonButton_SaveAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Save);
+            RibbonButton_SaveAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelExport);
             RibbonButton_SaveAnalyticalModel.Click += RibbonButton_SaveAnalyticalModel_Click;
 
-            RibbonButton_SaveAsAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_SaveAs);
+            RibbonButton_SaveAsAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_FileExport);
             RibbonButton_SaveAsAnalyticalModel.Click += RibbonButton_SaveAsAnalyticalModel_Click;
 
-            RibbonButton_CloseAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Close);
+            RibbonButton_CloseAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelRemove);
             RibbonButton_CloseAnalyticalModel.Click += RibbonButton_CloseAnalyticalModel_Click;
 
-            RibbonButton_ImportAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Open);
+            RibbonButton_ImportAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelImport);
             RibbonButton_ImportAnalyticalModel.Click += RibbonButton_ImportAnalyticalModel_Click;
 
-            RibbonButton_ExportAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Save);
+            RibbonButton_ExportAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelExport);
             RibbonButton_ExportAnalyticalModel.Click += RibbonButton_ExportAnalyticalModel_Click;
 
-            RibbonButton_NewSectionViews.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Section);
+            RibbonButton_NewSectionViews.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SectionBoxCreateTrue);
             RibbonButton_NewSectionViews.Click += RibbonButton_NewSectionViews_Click;
 
-            RibbonButton_NewSectionView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Section);
+            RibbonButton_NewSectionView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SectionBoxCreate);
             RibbonButton_NewSectionView.Click += RibbonButton_NewSectionView_Click;
 
-            RibbonButton_New3DView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Section);
+            RibbonButton_New3DView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ViewCreate);
             RibbonButton_New3DView.Click += RibbonButton_New3DView_Click;
 
-            RibbonButton_ViewSettings.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Section);
+            RibbonButton_ViewSettings.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ViewSet);
             RibbonButton_ViewSettings.Click += RibbonButton_ViewSettings_Click;
 
-            RibbonButton_CloseView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Section);
+            RibbonButton_CloseView.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ViewRemove);
             RibbonButton_CloseView.Click += RibbonButton_CloseView_Click;
 
-            RibbonButton_AnalyticalModelLocation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Location);
+            RibbonButton_AnalyticalModelLocation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_LocationSet);
             RibbonButton_AnalyticalModelLocation.Click += RibbonButton_AnalyticalModelLocation_Click;
 
-            RibbonButton_AnalyticalModelProperties.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_AnalyticalModelProperties);
+            RibbonButton_AnalyticalModelProperties.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelInspect);
             RibbonButton_AnalyticalModelProperties.Click += RibbonButton_AnalyticalModelProperties_Click;
 
-            RibbonButton_ImportObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Import);
+            RibbonButton_ImportObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectImport);
             RibbonButton_ImportObjects.Click += RibbonButton_ImportObjects_Click;
 
-            RibbonButton_AnalyticalModelCheck.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_ModelCheck);
+            RibbonButton_AnalyticalModelCheck.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelValidate);
             RibbonButton_AnalyticalModelCheck.Click += RibbonButton_AnalyticalModelCheck_Click;
 
-            RibbonButton_EditMaterialLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_MaterialLibrary);
+            RibbonButton_EditMaterialLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_MaterialModifyLibrary);
             RibbonButton_EditMaterialLibrary.Click += RibbonButton_EditMaterialLibrary_Click;
 
-            RibbonButton_EditInternalConditionLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_InternalCondition);
+            RibbonButton_EditInternalConditionLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InternalConditionModifyLibrary);
             RibbonButton_EditInternalConditionLibrary.Click += RibbonButton_EditInternalConditionLibrary_Click;
 
-            RibbonButton_EditProfileLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_ProfileLibrary);
+            RibbonButton_EditProfileLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ProfileModifyLibrary);
             RibbonButton_EditProfileLibrary.Click += RibbonButton_EditProfileLibrary_Click;
 
-            RibbonButton_EditSpaces.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_EditSpaces.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SpaceModifyTrue);
             RibbonButton_EditSpaces.Click += RibbonButton_EditSpaces_Click;
 
-            RibbonButton_EditConstructions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_ConstructionLibrary);
+            RibbonButton_EditConstructions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ConstructionModifyLibrary);
             RibbonButton_EditConstructions.Click += RibbonButton_EditConstructions_Click;
 
-            RibbonButton_EditApertureConstructions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_ApertureConstruction);
+            RibbonButton_EditApertureConstructions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ApertureConstructionModify);
             RibbonButton_EditApertureConstructions.Click += RibbonButton_EditApertureConstructions_Click;
 
-            RibbonButton_EditWeatherData.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_WeatherData);
+            RibbonButton_EditWeatherData.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_WeatherDataModify);
             RibbonButton_EditWeatherData.Click += RibbonButton_EditWeatherData_Click;
 
-            RibbonButton_ImportWeatherData.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Import);
+            RibbonButton_ImportWeatherData.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_WeatherDataImport);
             RibbonButton_ImportWeatherData.Click += RibbonButton_ImportWeatherData_Click;
 
-            RibbonButton_SolarSimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_SolarCalculator);
+            RibbonButton_SolarSimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SolarRun);
             RibbonButton_SolarSimulation.Click += RibbonButton_SolarSimulation_Click;
 
-            RibbonButton_EnergySimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EnergySimulation);
+            RibbonButton_EnergySimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelRun);
             RibbonButton_EnergySimulation.Click += RibbonButton_EnergySimulation_Click;
+            RibbonButton_EnergySimulation.ToolTipTitle = "Energy Simulation";
+            RibbonButton_EnergySimulation.ToolTipDescription = "The Tas energy simulation of the open model, as before. Also available as Run Simulation > Tas only.";
 
-            RibbonButton_EditLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EditLibrary);
+            RibbonButton_RunSimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelRun);
+            RibbonButton_RunSimulation.Click += RibbonButton_RunSimulation_Click;
+            RibbonButton_RunSimulation.ToolTipTitle = "Run Simulation";
+            RibbonButton_RunSimulation.ToolTipDescription = "Choose Tas only (the Energy Simulation, unchanged), OpenStudio/EnergyPlus only, or Both: one frozen snapshot simulated by Tas then OpenStudio and compared by SAM_Validation. If one engine fails, the other's results are kept and shown as partially completed.";
+
+            RibbonButton_OpenStudioSimulation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelRun);
+            RibbonButton_OpenStudioSimulation.Click += RibbonButton_OpenStudioSimulation_Click;
+            RibbonButton_OpenStudioSimulation.ToolTipTitle = "OpenStudio Simulation";
+            RibbonButton_CompareTasOpenStudio.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelValidate);
+            RibbonButton_CompareTasOpenStudio.Click += RibbonButton_CompareTasOpenStudio_Click;
+            RibbonButton_CompareTasOpenStudio.ToolTipTitle = "Compare Tas / OpenStudio";
+            RibbonButton_CompareTasOpenStudio.ToolTipDescription = "Compare existing Tas and OpenStudio B1a documents or a comparison run folder, or run both engines (as Run Simulation > Both). Model and per-space results, differences and bands come from SAM_Validation. The open model and the Tas workflow are not changed.";
+
+            RibbonButton_OpenStudioSimulation.ToolTipDescription = "Run an annual OpenStudio/EnergyPlus simulation of a frozen copy of the open model (SAM_OpenStudio). The results are saved as a separate model in a new run folder; the open model and the Tas workflow are not changed. Needs OpenStudio 3.10 (openstudio.exe) installed. Also available as Run Simulation > OpenStudio/EnergyPlus only.";
+
+            RibbonButton_Optimisation.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_AlgorithmRun);
+            RibbonButton_Optimisation.Click += RibbonButton_Optimisation_Click;
+            RibbonButton_Optimisation.ToolTipTitle = "Optimisation";
+            RibbonButton_Optimisation.ToolTipDescription = "Find the design-variable values that minimise an objective by running a Tas model repeatedly. Works on a Tas project folder, not on the open model. Not the Part O Optimise (2B) command.";
+
+            RibbonButton_EditLibrary.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectModifyLibrary);
             RibbonButton_EditLibrary.Click += RibbonButton_EditLibrary_Click;
 
-            RibbonButton_SetDefaultLayers.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_ConstructionLibrary);
+            RibbonButton_SetDefaultLayers.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ConstructionLayerSetTrue);
             RibbonButton_SetDefaultLayers.Click += RibbonButton_SetDefaultLayers_Click;
 
-            RibbonButton_AssignMechanicalSystems.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EditLibrary);
+            RibbonButton_AssignMechanicalSystems.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SystemSetTrue);
             RibbonButton_AssignMechanicalSystems.Click += RibbonButton_AssignMechanicalSystems_Click;
 
-            RibbonButton_OpenT3D.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_T3D);
+            RibbonButton_OpenT3D.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelDisplay);
             RibbonButton_OpenT3D.Click += RibbonButton_OpenT3D_Click;
 
-            RibbonButton_OpenTBD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_TBD);
+            RibbonButton_OpenTBD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ResultDisplay);
             RibbonButton_OpenTBD.Click += RibbonButton_OpenTBD_Click;
 
-            RibbonButton_OpenTSD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_TSD);
+            RibbonButton_OpenTSD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SystemDisplay);
             RibbonButton_OpenTSD.Click += RibbonButton_OpenTSD_Click;
 
-            RibbonButton_OpenTPD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_TPD);
+            RibbonButton_OpenTPD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_MollierChartDisplay);
             RibbonButton_OpenTPD.Click += RibbonButton_OpenTPD_Click;
 
-            RibbonButton_ThermalTransmittanceCalculator.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_T3D);
+            RibbonButton_ThermalTransmittanceCalculator.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ConstructionCalculate);
             RibbonButton_ThermalTransmittanceCalculator.Click += RibbonButton_ThermalTransmittanceCalculator_Click;
             RibbonMenuItem_ThermalTransmittanceCalculator_Classic.Click += RibbonMenuItem_ThermalTransmittanceCalculator_Classic_Click;
 
-            RibbonButton_GlazingCalculator.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_T3D);
+            RibbonButton_GlazingCalculator.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ApertureConstructionCalculate);
             RibbonButton_GlazingCalculator.Click += RibbonButton_GlazingCalculator_Click;
             RibbonMenuItem_GlazingCalculator_Classic.Click += RibbonMenuItem_GlazingCalculator_Classic_Click;
 
-            RibbonButton_CreateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_CreateCases);
+            RibbonButton_CreateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_CaseCreate);
             RibbonButton_CreateCases.Click += RibbonButton_CreateCases_Click;
 
-            RibbonButton_SimulateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_CreateCases);
+            RibbonButton_SimulateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_CaseRun);
             RibbonButton_SimulateCases.Click += RibbonButton_SimulateCases_Click;
 
-            RibbonButton_CreateSimulateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_CreateCases);
+            RibbonButton_CreateSimulateCases.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_CaseRun);
             RibbonButton_CreateSimulateCases.Click += RibbonButton_CreateSimulateCases_Click;
 
-            RibbonButton_Solve.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_CreateCases);
+            RibbonButton_Solve.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_AlgorithmRun);
             RibbonButton_Solve.Click += RibbonButton_Solve_Click;
 
-            RibbonMenuButton_PartL.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PartL);
+            RibbonMenuButton_PartL.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelValidate);
 
-            RibbonButton_OpenPartL.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PartL);
+            RibbonButton_OpenPartL.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelValidate);
             RibbonButton_OpenPartL.Click += RibbonButton_OpenPartL_Click;
 
-            RibbonButton_UpdateUKBRFile.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PartL_UKBR);
+            RibbonButton_UpdateUKBRFile.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelUpdate);
             RibbonButton_UpdateUKBRFile.Click += RibbonButton_UpdateUKBRFile_Click;
 
             RibbonButton_Hydra.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Hydra);
             RibbonButton_Hydra.Click += RibbonButton_Hydra_Click;
 
-            RibbonButton_NCMNames.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EditLibrary);
+            RibbonButton_NCMNames.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InternalConditionGet);
             RibbonButton_NCMNames.Click += RibbonButton_NCMNames_Click;
 
-            RibbonButton_FixNames.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EditLibrary);
+            RibbonButton_FixNames.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_NameModify);
             RibbonButton_FixNames.Click += RibbonButton_FixNames_Click;
 
-            RibbonButton_CleanAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Clean);
+            RibbonButton_CleanAnalyticalModel.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelModify);
             RibbonButton_CleanAnalyticalModel.Click += RibbonButton_CleanAnalyticalModel_Click;
 
-            RibbonButton_RemoveAirMovementObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Clean);
+            RibbonButton_RemoveAirMovementObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_AirflowRemove);
             RibbonButton_RemoveAirMovementObjects.Click += RibbonButton_RemoveAirMovementObjects_Click;
 
             //RibbonButton_CreateTBD.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_TBD);
             //RibbonButton_CreateTBD.Click += RibbonButton_CreateTBD_Click;
 
-            RibbonButton_AddMissingObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_AddMissingObjects);
+            RibbonButton_AddMissingObjects.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectAddTrue);
             RibbonButton_AddMissingObjects.Click += RibbonButton_AddMissingObjects_Click;
 
-            RibbonButton_PrintRoomDataSheets.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_PrintRoomDataSheets.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SpaceExport);
             RibbonButton_PrintRoomDataSheets.Click += RibbonButton_PrintRoomDataSheets_Click;
 
-            RibbonButton_SpaceAssumptionsPdf.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_SpaceAssumptionsPdf.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SpaceExport);
             RibbonButton_SpaceAssumptionsPdf.Click += RibbonButton_SpaceAssumptionsPdf_Click;
 
-            RibbonButton_SpaceDesignLoadSummaryPdf.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_SpaceDesignLoadSummaryPdf.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_HeatExport);
             RibbonButton_SpaceDesignLoadSummaryPdf.Click += RibbonButton_SpaceDesignLoadSummaryPdf_Click;
 
-            RibbonButton_SpaceReportPdfs.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_SpaceReportPdfs.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SpaceExportTrue);
             RibbonButton_SpaceReportPdfs.Click += RibbonButton_SpaceReportPdfs_Click;
 
-            RibbonButton_OpenMollierChart.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_MollierDiagram);
+            RibbonButton_OpenMollierChart.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_MollierChartDisplay);
             RibbonButton_OpenMollierChart.Click += RibbonButton_OpenMollierChart_Click;
 
-            RibbonButton_ViewGeometry.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_ViewGeometry.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_GeometryDisplay);
             RibbonButton_ViewGeometry.Click += RibbonButton_ViewGeometry_Click;
 
-            RibbonButton_MapInternalConditions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_MapInternalConditions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InternalConditionUpdateTrue);
             RibbonButton_MapInternalConditions.Click += RibbonButton_MapInternalConditions_Click;
 
-            RibbonButton_MapInternalConditionsByTM59.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_MapInternalConditionsByTM59.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InternalConditionUpdateTrue);
             RibbonButton_MapInternalConditionsByTM59.Click += RibbonButton_MapInternalConditionsByTM59_Click;
 
-            RibbonButton_AddVentilationPartF.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_AddVentilationPartF.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_FanAdd);
             RibbonButton_AddVentilationPartF.Click += RibbonButton_AddVentilationPartF_Click;
 
-            RibbonButton_PartOWorkflow.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EnergySimulation);
+            RibbonButton_PartOWorkflow.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ThermometerRun);
             RibbonButton_PartOWorkflow.Click += RibbonButton_PartOWorkflow_Click;
             RibbonButton_PartOWorkflow.ToolTipTitle = "Part O — Prepare & Run";
             RibbonButton_PartOWorkflow.ToolTipDescription = "Inspect what this model already provides for an Approved Document O run, then prepare, check, simulate and assess it in one command. Existing results are reviewed without simulating again.";
 
-            RibbonButton_PartOMixedDesign.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_EnergySimulation);
+            RibbonButton_PartOMixedDesign.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_CaseCreate);
             RibbonButton_PartOMixedDesign.Click += RibbonButton_PartOMixedDesign_Click;
             RibbonButton_PartOMixedDesign.ToolTipTitle = "Part O — Mixed Design";
             RibbonButton_PartOMixedDesign.ToolTipDescription = "Select a Part O strategy per dwelling - natural ventilation, MVHR, a product, a retained design - optionally screen them, then build ONE mixed model from the clean baseline and run it. The open model is never replaced by a prepared or simulated one.";
 
-            RibbonButton_PreparePartOIteration.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_PreparePartOIteration.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ModelModify);
             RibbonButton_PreparePartOIteration.Click += RibbonButton_PreparePartOIteration_Click;
 
-            RibbonButton_RemovePartOResults.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Clean);
+            RibbonButton_RemovePartOResults.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ResultRemove);
             RibbonButton_RemovePartOResults.Click += RibbonButton_RemovePartOResults_Click;
             RibbonButton_RemovePartOResults.ToolTipTitle = "Part O — Remove Results";
             RibbonButton_RemovePartOResults.ToolTipDescription = "Saves a cleaned copy of the open model without its Part O results and preparation, so Mixed Design can start from it. The open model is not changed and no files are deleted; the copy is checked by the same baseline check Mixed Design uses.";
 
-            RibbonButton_AssessPartOTM59.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_AssessPartOTM59.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ThermometerValidate);
             RibbonButton_AssessPartOTM59.Click += RibbonButton_AssessPartOTM59_Click;
 
-            RibbonButton_OptimisePartOTM59.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_OptimisePartOTM59.LargeImageSource = Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_AlgorithmRun);
             RibbonButton_OptimisePartOTM59.Click += RibbonButton_OptimisePartOTM59_Click;
 
             //The two gates above follow the run itself, not whichever command last moved it. Every Part O
@@ -833,51 +858,51 @@ namespace SAM.Analytical.UI.WPF.Windows
             //the handler writes ribbon controls InitializeComponent has to have created first.
             partORun.StateChanged += PartORun_StateChanged;
 
-            RibbonButton_EditInternalConditions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Space);
+            RibbonButton_EditInternalConditions.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InternalConditionModifyTrue);
             RibbonButton_EditInternalConditions.Click += RibbonButton_EditInternalConditions_Click;
 
-            RibbonButton_TextMap.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_TextMap.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_TextMapModify);
             RibbonButton_TextMap.Click += RibbonButton_TextMap_Click;
 
-            RibbonButton_SelectByFilter.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_SelectByFilter.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectFilter);
             RibbonButton_SelectByFilter.Click += RibbonButton_SelectByFilter_Click;
 
-            RibbonButton_SelectByGuid.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_SelectByGuid.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectFilter);
             RibbonButton_SelectByGuid.Click += RibbonButton_SelectByGuid_Click;
 
-            RibbonButton_RevealHidden.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_RevealHidden.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectDisplay);
             RibbonButton_RevealHidden.Click += RibbonButton_RevealHidden_Click;
 
-            RibbonButton_ViewRange.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_PrintRDS);
+            RibbonButton_ViewRange.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ViewSet);
             RibbonButton_ViewRange.Click += RibbonButton_ViewRange_Click;
 
-            RibbonButton_AirHandlingUnitDiagram.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_AirHandlingUnitDiagram);
+            RibbonButton_AirHandlingUnitDiagram.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_AhuDisplay);
             RibbonButton_AirHandlingUnitDiagram.Click += RibbonButton_AirHandlingUnitDiagram_Click;
 
-            RibbonButton_SpaceDiagram.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_SpaceDiagram);
+            RibbonButton_SpaceDiagram.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SpaceDisplay);
             RibbonButton_SpaceDiagram.Click += RibbonButton_SpaceDiagram_Click;
 
-            RibbonButton_RemoveResults.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Close);
+            RibbonButton_RemoveResults.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ResultRemove);
             RibbonButton_RemoveResults.Click += RibbonButton_RemoveResults_Click;
 
-            RibbonButton_Wiki.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_Wiki.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_InfoGet);
             RibbonButton_Wiki.Click += RibbonButton_Wiki_Click;
 
-            RibbonButton_KeyboardShortcuts.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_KeyboardShortcuts.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_SettingsInspect);
             RibbonButton_KeyboardShortcuts.Click += RibbonButton_KeyboardShortcuts_Click;
 
-            RibbonButton_Undo.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_Undo.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ListModify);
             RibbonButton_Undo.Click += RibbonButton_Undo_Click;
             RibbonButton_Undo.IsEnabled = false;
 
-            RibbonButton_Redo.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_Redo.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ListUpdate);
             RibbonButton_Redo.Click += RibbonButton_Redo_Click;
             RibbonButton_Redo.IsEnabled = false;
 
-            RibbonButton_About.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_About.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_Info);
             RibbonButton_About.Click += RibbonButton_About_Click;
 
-            RibbonButton_Test.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_Wiki);
+            RibbonButton_Test.LargeImageSource = SAM.Core.UI.WPF.Convert.ToBitmapSource(Properties.Resources.SAM_UI_ObjectValidate);
             RibbonButton_Test.Click += RibbonButton_Test_Click;
 
             AnalyticalModelControl.ZoomRequested += AnalyticalModelControl_ZoomRequested;
@@ -2014,7 +2039,7 @@ namespace SAM.Analytical.UI.WPF.Windows
         /// </summary>
         private void RibbonButton_PartOWorkflow_Click(object sender, RoutedEventArgs e)
         {
-            Modify.RunPartOWorkflow(uIAnalyticalModel, partORun, windowHandle);
+            Modify.RunPartOWorkflow(uIAnalyticalModel, partORun, windowHandle, Open);
 
             //The workflow can leave the run in any of its states - prepared, completed, or dropped - and a
             //cancelled dialog raises no modification, so the Results-tab gates are refreshed here for the
@@ -2257,13 +2282,276 @@ namespace SAM.Analytical.UI.WPF.Windows
 
         private void RibbonButton_EnergySimulation_Click(object sender, RoutedEventArgs e)
         {
-            //uIAnalyticalModel?.EnergySimulation(windowHandle);
-            //The ordinary simulation of the open model. It never completes a Part O run: the open model is the
-            //design model, and a Part O case is simulated from Prepare & Run (PR-4). A pending run is dropped by
-            //this simulation's own model replacement, which is the intended behaviour.
-            uIAnalyticalModel?.Simulate(partORun);
+            SimulateTas();
+        }
+
+        /// <summary>Test seam (S02): what Energy Simulation / Run Simulation &gt; Tas runs once it holds the guard. Null is the real Tas simulation.</summary>
+        internal Action? TasSimulation { get; set; }
+
+        /// <summary>Test seam (S02): what OpenStudio Simulation / Run Simulation &gt; OpenStudio runs once it holds the guard. Null is the real run.</summary>
+        internal Func<System.Threading.Tasks.Task>? OpenStudioSimulation { get; set; }
+
+        /// <summary>Test seam (S02): what Run Simulation &gt; Both runs once it holds the guard. Null is the real run.</summary>
+        internal Func<System.Threading.Tasks.Task<EngineComparisonRun?>>? BothEnginesSimulation { get; set; }
+
+        /// <summary>Test seam (S02): how a refused start is told. Null is a message box.</summary>
+        internal Action<string>? SimulationRefused { get; set; }
+
+        /// <summary>The model's simulation guard for <paramref name="simulation"/>; null, after saying what already runs, when it is held (S02).</summary>
+        private SimulationGuard? AcquireSimulationGuard(UIAnalyticalModel uIAnalyticalModel, string simulation)
+        {
+            SimulationGuard? simulationGuard = SimulationGuard.TryAcquire(uIAnalyticalModel, simulation, out string? running);
+            if (simulationGuard == null)
+            {
+                ShowSimulationRefused(running!);
+            }
+
+            return simulationGuard;
+        }
+
+        private void ShowSimulationRefused(string running)
+        {
+            string message = SimulationGuard.RefusalMessage(running);
+            if (SimulationRefused != null)
+            {
+                SimulationRefused(message);
+                return;
+            }
+
+            MessageBox.Show(this, message, "Simulation already running", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        /// <summary>Energy Simulation, and Run Simulation &gt; Tas only: the one Tas path, so both entry points behave the same.</summary>
+        internal void SimulateTas()
+        {
+            UIAnalyticalModel? uIAnalyticalModel_Simulated = uIAnalyticalModel;
+            if (uIAnalyticalModel_Simulated != null)
+            {
+                SimulationGuard? simulationGuard = AcquireSimulationGuard(uIAnalyticalModel_Simulated, SimulationGuard.Tas);
+                if (simulationGuard == null)
+                {
+                    return;
+                }
+
+                try
+                {
+                    //uIAnalyticalModel?.EnergySimulation(windowHandle);
+                    //The ordinary simulation of the open model. It never completes a Part O run: the open model is the
+                    //design model, and a Part O case is simulated from Prepare & Run (PR-4). A pending run is dropped by
+                    //this simulation's own model replacement, which is the intended behaviour.
+                    if (TasSimulation != null)
+                    {
+                        TasSimulation();
+                    }
+                    else
+                    {
+                        uIAnalyticalModel_Simulated.Simulate(partORun);
+                    }
+                }
+                finally
+                {
+                    simulationGuard.Dispose();
+                }
+            }
 
             RefreshPartOButtons();
+        }
+
+        private async void RibbonButton_RunSimulation_Click(object sender, RoutedEventArgs e)
+        {
+            if (uIAnalyticalModel == null)
+            {
+                return;
+            }
+
+            //Said before the dialog, so no engine is offered while one runs; each run still takes the guard itself.
+            string? running = SimulationGuard.Running(uIAnalyticalModel);
+            if (running != null)
+            {
+                ShowSimulationRefused(running);
+                return;
+            }
+
+            RunSimulationWindow runSimulationWindow = new RunSimulationWindow(runSimulationChoice)
+            {
+                Owner = this,
+            };
+
+            if (runSimulationWindow.ShowDialog() != true)
+            {
+                return;
+            }
+
+            runSimulationChoice = runSimulationWindow.EngineChoice;
+            await RunSimulationAsync(runSimulationChoice);
+        }
+
+        /// <summary>Run Simulation's chosen engine, through the same path as its own ribbon button.</summary>
+        internal async System.Threading.Tasks.Task RunSimulationAsync(SimulationEngineChoice simulationEngineChoice)
+        {
+            switch (simulationEngineChoice)
+            {
+                case SimulationEngineChoice.Tas:
+                    SimulateTas();
+                    break;
+                case SimulationEngineChoice.OpenStudio:
+                    await RunOpenStudioSimulationAsync();
+                    break;
+                case SimulationEngineChoice.Both:
+                    await RunBothEnginesAsync();
+                    break;
+            }
+        }
+
+        private async void RibbonButton_OpenStudioSimulation_Click(object sender, RoutedEventArgs e)
+        {
+            await RunOpenStudioSimulationAsync();
+        }
+
+        /// <summary>OpenStudio Simulation, and Run Simulation &gt; OpenStudio/EnergyPlus only.</summary>
+        internal async System.Threading.Tasks.Task RunOpenStudioSimulationAsync()
+        {
+            if (uIAnalyticalModel == null)
+            {
+                return;
+            }
+
+            //Taken before any dialog or worker: the run works on a frozen copy and does not block the window, so this is what keeps
+            //a second start (from any entry point) from running alongside it; SetEnabled leaves the button off while it is held.
+            SimulationGuard? simulationGuard = AcquireSimulationGuard(uIAnalyticalModel, SimulationGuard.OpenStudio);
+            if (simulationGuard == null)
+            {
+                return;
+            }
+
+            RibbonButton_OpenStudioSimulation.IsEnabled = false;
+            try
+            {
+                await (OpenStudioSimulation != null ? OpenStudioSimulation() : SimulateOpenStudio());
+            }
+            //A missing or stale SAM_OpenStudio assembly fails when SimulateOpenStudio is compiled; say what is missing instead of crashing.
+            catch (Exception exception) when (Query.IsOpenStudioLoadFailure(exception))
+            {
+                MessageBox.Show(this, Query.OpenStudioLoadFailure(exception), "OpenStudio Simulation", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                simulationGuard.Dispose();
+                RibbonButton_OpenStudioSimulation.IsEnabled = uIAnalyticalModel != null;
+            }
+        }
+
+        /// <summary>
+        /// Run Simulation &gt; Both: one frozen snapshot, Tas then OpenStudio, SAM_Validation's comparison; the comparison window opens
+        /// with the run when it finishes, whatever its status (compared, partially completed, failed or cancelled).
+        /// </summary>
+        internal async System.Threading.Tasks.Task RunBothEnginesAsync()
+        {
+            if (uIAnalyticalModel == null)
+            {
+                return;
+            }
+
+            //One guard for the whole run: Both's own Tas then OpenStudio producers run inside it.
+            SimulationGuard? simulationGuard = AcquireSimulationGuard(uIAnalyticalModel, SimulationGuard.Both);
+            if (simulationGuard == null)
+            {
+                return;
+            }
+
+            try
+            {
+                EngineComparisonRun? engineComparisonRun = await (BothEnginesSimulation != null ? BothEnginesSimulation() : SimulateBothEngines());
+                if (engineComparisonRun != null)
+                {
+                    ShowEngineComparison(engineComparisonRun);
+                }
+            }
+            //A missing SAM_Validation or SAM_OpenStudio assembly fails when SimulateBothEngines is compiled; say what is missing.
+            catch (Exception exception) when (Query.IsOpenStudioLoadFailure(exception))
+            {
+                MessageBox.Show(this, "Run Simulation (Both) could not load its components (SAM.Analytical.Benchmark.Compare.dll and SAM.Analytical.Benchmark.dll from SAM_Validation\\build, and the SAM_OpenStudio assemblies).\n\n" + Query.OpenStudioLoadFailure(exception), "Run Simulation", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                simulationGuard.Dispose();
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private System.Threading.Tasks.Task<EngineComparisonRun?> SimulateBothEngines()
+        {
+            return uIAnalyticalModel!.SimulateBothEnginesAsync(this);
+        }
+
+        private void RibbonButton_CompareTasOpenStudio_Click(object sender, RoutedEventArgs e)
+        {
+            //A missing SAM_Validation or SAM_OpenStudio assembly fails when ShowEngineComparison is compiled; say what is missing.
+            try
+            {
+                ShowEngineComparison();
+            }
+            catch (Exception exception) when (Query.IsOpenStudioLoadFailure(exception))
+            {
+                MessageBox.Show(this, "Compare Tas / OpenStudio could not load its components (SAM.Analytical.Benchmark.Compare.dll and SAM.Analytical.Benchmark.dll from SAM_Validation\\build, and the SAM_OpenStudio assemblies).\n\n" + Query.OpenStudioLoadFailure(exception), "Compare Tas / OpenStudio", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private void ShowEngineComparison(EngineComparisonRun? engineComparisonRun = null)
+        {
+            EngineComparisonWindow engineComparisonWindow = new EngineComparisonWindow(uIAnalyticalModel)
+            {
+                Owner = this,
+            };
+
+            engineComparisonWindow.Show();
+            if (engineComparisonRun != null)
+            {
+                engineComparisonWindow.ShowRun(engineComparisonRun);
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private System.Threading.Tasks.Task SimulateOpenStudio()
+        {
+            return uIAnalyticalModel!.SimulateOpenStudioAsync(this);
+        }
+
+        private void RibbonButton_Optimisation_Click(object sender, RoutedEventArgs e)
+        {
+            //A missing SAM.Analytical.Tas.GenOpt.dll or a stale SAM.Math.dll fails when the window's types are first
+            //reached, i.e. inside ShowTasOptimisation; say where the assemblies came from instead of crashing.
+            try
+            {
+                ShowTasOptimisation();
+            }
+            catch (Exception exception) when (Query.IsTasOptimisationLoadFailure(exception))
+            {
+                MessageBox.Show(this, Query.TasOptimisationLoadFailure(exception), "Optimisation", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private void ShowTasOptimisation()
+        {
+            string? path = uIAnalyticalModel?.Path;
+
+            //The open model's glazing systems join the glazing pool of a glazing choice, as in the Glazing window; "Apply
+            //best design" changes the model (one Undo step) when the Tas project is its folder.
+            TasOptimisationWindow tasOptimisationWindow = new TasOptimisationWindow(string.IsNullOrWhiteSpace(path) ? null : System.IO.Path.GetDirectoryName(path), uIAnalyticalModel?.JSAMObject)
+            {
+                Owner = this,
+                UIAnalyticalModel = uIAnalyticalModel,
+            };
+
+            tasOptimisationWindow.ShowDialog();
+
+            //"Run Energy Simulation…" after the best design was applied: the ordinary Energy Simulation of the open model, under its guard (S02).
+            if (tasOptimisationWindow.EnergySimulationRequested)
+            {
+                SimulateTas();
+            }
         }
 
         private void RibbonButton_ExportAnalyticalModel_Click(object sender, RoutedEventArgs e)
@@ -3160,6 +3448,8 @@ namespace SAM.Analytical.UI.WPF.Windows
             RibbonButton_OpenT3D.IsEnabled = false;
             RibbonButton_EditLibrary.IsEnabled = false;
             RibbonButton_EnergySimulation.IsEnabled = false;
+            RibbonButton_RunSimulation.IsEnabled = false;
+            RibbonButton_OpenStudioSimulation.IsEnabled = false;
             RibbonButton_SolarSimulation.IsEnabled = false;
             RibbonButton_ImportWeatherData.IsEnabled = false;
             RibbonButton_EditWeatherData.IsEnabled = false;
@@ -3179,6 +3469,8 @@ namespace SAM.Analytical.UI.WPF.Windows
             //RibbonButton_CreateTBD.IsEnabled = false;
             RibbonButton_EditLibrary.IsEnabled = false;
             RibbonButton_EnergySimulation.IsEnabled = false;
+            RibbonButton_RunSimulation.IsEnabled = false;
+            RibbonButton_OpenStudioSimulation.IsEnabled = false;
             RibbonButton_SolarSimulation.IsEnabled = false;
             RibbonButton_ImportWeatherData.IsEnabled = false;
             RibbonButton_EditWeatherData.IsEnabled = false;
@@ -3218,6 +3510,8 @@ namespace SAM.Analytical.UI.WPF.Windows
             RibbonButton_OpenTSD.IsEnabled = true;
             RibbonButton_OpenTBD.IsEnabled = true;
             RibbonButton_OpenT3D.IsEnabled = true;
+            //Optimisation works on a Tas project folder, not on the open model.
+            RibbonButton_Optimisation.IsEnabled = true;
             RibbonButton_NewAnalyticalModel.IsEnabled = true;
             RibbonButton_OpenAnalyticalModel.IsEnabled = true;
             RibbonButton_EditLibrary.IsEnabled = true;
@@ -3235,6 +3529,8 @@ namespace SAM.Analytical.UI.WPF.Windows
                 RibbonButton_MapInternalConditions.IsEnabled = true;
                 RibbonButton_MapInternalConditionsByTM59.IsEnabled = true;
                 RibbonButton_EnergySimulation.IsEnabled = true;
+                RibbonButton_RunSimulation.IsEnabled = true;
+                RibbonButton_OpenStudioSimulation.IsEnabled = SimulationGuard.Running(uIAnalyticalModel) != SimulationGuard.OpenStudio;
                 RibbonButton_SolarSimulation.IsEnabled = true;
                 RibbonButton_ImportWeatherData.IsEnabled = true;
                 RibbonButton_EditWeatherData.IsEnabled = true;

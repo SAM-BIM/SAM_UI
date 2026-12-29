@@ -123,12 +123,39 @@ namespace SAM.Analytical.UI.WPF
         /// <returns>The model the workflow returned, or null where it did not run, failed or was cancelled.</returns>
         public static AnalyticalModel RunPartOSimulation(AnalyticalModel analyticalModel, PartOSimulationContext partOSimulationContext, string projectName, PartORun partORun, CancellationToken externalCancellationToken, out string path_TBD, out string path_TSD, out bool cancelled, out bool fullYear, out List<string> notes, out string refusal, PartOCanonicalTBD partOCanonicalTBD = null, PartOWorkflowRunner partOWorkflowRunner = null)
         {
+            return RunPartOSimulation(analyticalModel, partOSimulationContext, projectName, partORun, externalCancellationToken, out path_TBD, out path_TSD, out cancelled, out fullYear, out notes, out refusal, out string _, partOCanonicalTBD, partOWorkflowRunner);
+        }
+
+        /// <summary>
+        /// <see cref="RunPartOSimulation(AnalyticalModel, PartOSimulationContext, string, PartORun, CancellationToken, out string, out string, out bool, out bool, out List{string}, out string, PartOCanonicalTBD, PartOWorkflowRunner)"/>,
+        /// also saying why a workflow that started and was not cancelled returned no model (S01b).
+        /// </summary>
+        /// <param name="failure">
+        /// What the TAS workflow reported about its failure - the TAS return code, the error log and its Error diagnostics
+        /// (<c>TAS-SIM-001</c> for a refused simulation), see <see cref="Query.TasWorkflowFailure"/>. Null where the run returned a
+        /// model, was cancelled, never started (<paramref name="refusal"/>), reported nothing, or was run by a
+        /// <paramref name="partOWorkflowRunner"/> (which has no way to say).
+        /// </param>
+        public static AnalyticalModel RunPartOSimulation(AnalyticalModel analyticalModel, PartOSimulationContext partOSimulationContext, string projectName, PartORun partORun, CancellationToken externalCancellationToken, out string path_TBD, out string path_TSD, out bool cancelled, out bool fullYear, out List<string> notes, out string refusal, out string? failure, PartOCanonicalTBD partOCanonicalTBD = null, PartOWorkflowRunner partOWorkflowRunner = null)
+        {
+            return RunPartOSimulation(analyticalModel, partOSimulationContext, projectName, partORun, externalCancellationToken, out path_TBD, out path_TSD, out cancelled, out fullYear, out notes, out refusal, out failure, out WorkflowSettings? _, partOCanonicalTBD, partOWorkflowRunner);
+        }
+
+        /// <summary>
+        /// The same run, also handing back the <see cref="WorkflowSettings"/> it gave the workflow (S03: the run manifest records the settings
+        /// that ran, not the ones asked for).
+        /// </summary>
+        /// <param name="workflowSettings">The settings handed to the workflow; null where the run stopped before they were built.</param>
+        internal static AnalyticalModel RunPartOSimulation(AnalyticalModel analyticalModel, PartOSimulationContext partOSimulationContext, string projectName, PartORun partORun, CancellationToken externalCancellationToken, out string path_TBD, out string path_TSD, out bool cancelled, out bool fullYear, out List<string> notes, out string refusal, out string? failure, out WorkflowSettings? workflowSettings, PartOCanonicalTBD partOCanonicalTBD = null, PartOWorkflowRunner partOWorkflowRunner = null)
+        {
             path_TBD = null;
             path_TSD = null;
             cancelled = false;
             fullYear = false;
             notes = [];
             refusal = null;
+            failure = null;
+            workflowSettings = null;
 
             if (analyticalModel is null || partOSimulationContext is null || string.IsNullOrWhiteSpace(projectName))
             {
@@ -280,8 +307,13 @@ namespace SAM.Analytical.UI.WPF
                 }
             }
 
+            // Direct T3D builds the T3D from the SAM geometry and never reads a gbXML, so none is written - an export that
+            // is not read must not be able to refuse the run. Only with the TAS solar calculation (the one that converts the
+            // geometry into a T3D) and never with a canonical TBD, which SAM_Tas refuses together with Direct.
+            bool directT3D = partOSimulationContext.DirectT3D && solarCalculationMethod == SolarCalculationMethod.TAS && partOCanonicalTBD is null;
+
             string path_Xml = null;
-            if (solarCalculationMethod == SolarCalculationMethod.TAS && partOCanonicalTBD is null)
+            if (solarCalculationMethod == SolarCalculationMethod.TAS && partOCanonicalTBD is null && !directT3D)
             {
                 path_Xml = System.IO.Path.Combine(outputDirectory, projectName + ".xml");
                 if (!gbXML.Convert.ToFile(analyticalModel, path_Xml))
@@ -462,7 +494,7 @@ namespace SAM.Analytical.UI.WPF
                     simulate = true;
                 }
 
-                WorkflowSettings workflowSettings = new()
+                workflowSettings = new()
                 {
                     Path_TBD = path_TBD,
 
@@ -472,6 +504,7 @@ namespace SAM.Analytical.UI.WPF
                     Path_TBD_Canonical = partOCanonicalTBD?.Path_TBD,
 
                     Path_gbXML = path_Xml,
+                    T3DRoute = directT3D ? T3DRoute.Direct : T3DRoute.GbXML,
                     WeatherData = solarCalculationMethod == SolarCalculationMethod.TAS ? weatherData : null,
                     DesignDays_Heating = heatingDesignDays,
                     DesignDays_Cooling = coolingDesignDays,
@@ -508,9 +541,10 @@ namespace SAM.Analytical.UI.WPF
                 //
                 // The seam, and the only substitutable step on this path - see PartOWorkflowRunner. The
                 // null default IS Modify.RunWorkflow with exactly the arguments it always had, so no
-                // existing caller's behaviour depends on this line having been written.
+                // existing caller's behaviour depends on this line having been written. The failure text is
+                // only read by a caller (S01b); the workflow run is the same.
                 result = partOWorkflowRunner is null
-                    ? Modify.RunWorkflow(analyticalModel, workflowSettings, cancellationToken, out cancelled, true)
+                    ? Modify.RunWorkflow(analyticalModel, workflowSettings, cancellationToken, out cancelled, out failure, true)
                     : partOWorkflowRunner(analyticalModel, workflowSettings, cancellationToken, out cancelled);
             }
 
