@@ -4,6 +4,16 @@ Last updated: 2026-12-30. Active quarter: `sow/2027-Q1`. Frozen quarter: `sow/20
 
 This file starts the 2027-Q1 record. It does not repeat Q4 history: read the frozen Q4 record with `git show 7607e8e71e01c1449d82d02245da9d1a2ab4e771:PROJECT_PROGRESS.md`.
 
+## Closeout: SAM_UI#251 (PrintRDS template looked up file by file) - 2026-12-30
+
+- **PR/status:** [SAM_UI#251](https://github.com/SAM-BIM/SAM_UI/pull/251) merged into `sow/2027-Q1` as `7d207ca8fa50d9425b32e1c21b6a0927eee48c06` on 2026-12-30, on the owner's instruction, after [SAM#252](https://github.com/SAM-BIM/SAM/pull/252) (`66c69561d2b857172f804fb1dc1197e76e93bf03`). Base `b23edc6be50785957a2d330c126ed7e0a25eb557`; tested head `90190a73cff525f6b96bfa60d9e5465a136c6116`. Task branch `fix/resource-fallback-installed-q1` deleted from the remote after the merge.
+- **Work:** Print Room Data Sheets looks up `PDF_Print_RDS.xlsm` as a file, so a `Documents\SAM` templates folder holding other files no longer hides the installed template. A user's own template still wins.
+- **Files changed:** `SAM_UI/SAM.Analytical.UI/Modify/PrintRoomDataSheets.cs`, `documentation/PrintRDS-Template-Fallback-Q1.md`.
+- **Decisions/assumptions:** requires `SAM.Core.Query.TemplatesPath` from SAM#252.
+- **Validation:** three independent review rounds (DeepSeek through OpenCode), all approved. PR checks `build` and `spdx` passed; after SAM#252 merged, `build` run [52733194712](https://github.com/SAM-BIM/SAM_UI/actions/runs/52733194712) was rerun against `SAM` `sow/2027-Q1` and passed. Post-merge build run [52794775626](https://github.com/SAM-BIM/SAM_UI/actions/runs/52794775626) passed. No tests were run for `SAM_UI`; its hosted CI has no test step.
+- **Remaining gaps/risks:** printing not tried in Rhino or Excel. Both older than this PR: the folder picker in `PrintRoomDataSheets.cs` (lines 59 to 75) can never open, because the check before it returns on the same condition; `Modify/AddMissingObjects.cs` searches one resources folder only, so installed libraries are skipped when `Documents\SAM` holds some libraries but not all.
+- **Exact next step:** make `AddMissingObjects` search the installed libraries too; try printing in Rhino after the next installer build.
+
 ## Closeout: SAM_UI#252 (Mollier latent load and point dew point display) - 2026-12-30
 
 - **PR/status:** [SAM_UI#252](https://github.com/SAM-BIM/SAM_UI/pull/252) merged into `sow/2027-Q1` as `7eeca9818627a8ed2fdf7c05d7445242585809f5` on 2026-12-30, on the owner's instruction. Base `fe77565e69ba02f9d97923251418a9d05c0c873c`; validated content SHA `dfa6a2d3ceffbd5ca6c0ec7de4b9167705fbfab3`; final PR head `8a2e7784d2d7e6eb1364a8445dce7a4743f6937c`.
