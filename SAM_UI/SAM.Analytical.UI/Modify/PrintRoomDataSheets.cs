@@ -90,13 +90,8 @@ namespace SAM.Analytical.UI
 
                 update(0);
 
-                string path_Template = Core.Query.TemplatesDirectory(typeof(AnalyticalModel).Assembly);
-                if (!System.IO.Directory.Exists(path_Template))
-                {
-                    return;
-                }
-
-                path_Template = System.IO.Path.Combine(path_Template, "RDS", "PDF_Print_RDS.xlsm");
+                //Looked up as a file: Documents\SAM may hold other templates of the user's own and not this one
+                string path_Template = Core.Query.TemplatesPath(typeof(AnalyticalModel).Assembly, System.IO.Path.Combine("RDS", "PDF_Print_RDS.xlsm"));
                 if (!System.IO.File.Exists(path_Template))
                 {
                     return;
