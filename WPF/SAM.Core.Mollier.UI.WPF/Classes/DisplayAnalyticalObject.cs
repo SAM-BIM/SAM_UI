@@ -181,7 +181,7 @@ namespace SAM.Core.Mollier.UI
                 }
                 if (UIMollierObject is UIMollierPoint)
                 {
-                    return Core.Query.Round(((UIMollierPoint)UIMollierObject).WetBulbTemperature(), 0.01);
+                    return Core.Query.Round(((UIMollierPoint)UIMollierObject).DewPointTemperature(), 0.01);
                 }
                 return default;
             }
@@ -232,7 +232,8 @@ namespace SAM.Core.Mollier.UI
                 {
                     UIMollierProcess uIMollierProcess = (UIMollierProcess)UIMollierObject;
                     double humidityRatioDifference = uIMollierProcess.Start.HumidityRatio - uIMollierProcess.End.HumidityRatio;
-                    return Core.Query.Round(Mollier.Query.LatentLoad(uIMollierProcess.End, humidityRatioDifference, airFlow) / 1000, 0.01);
+                    double massFlow = Mollier.Query.MassFlow(airFlow, uIMollierProcess.End.Density());
+                    return Core.Query.Round(Mollier.Query.LatentLoad_ByMassFlow(humidityRatioDifference, massFlow), 0.01);
                 }
                 return default;
             }

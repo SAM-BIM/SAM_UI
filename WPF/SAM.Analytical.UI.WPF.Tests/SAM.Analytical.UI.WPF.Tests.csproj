@@ -81,6 +81,12 @@
     <Reference Include="SAM.Units">
       <HintPath>..\..\..\SAM\build\SAM.Units.dll</HintPath>
     </Reference>
+    <Reference Include="SAM.Core.Mollier">
+      <HintPath>..\..\..\SAM_Mollier\build\SAM.Core.Mollier.dll</HintPath>
+    </Reference>
+    <Reference Include="SAM.Geometry.Mollier">
+      <HintPath>..\..\..\SAM_Mollier\build\SAM.Geometry.Mollier.dll</HintPath>
+    </Reference>
     <!-- Simulate > Optimisation (TasOptimisation*Tests): the SAM_Tas GenOpt objects the window builds and the SAM.Math
          kernel types it presents. SAM.Math is aliased exactly as in SAM.Analytical.UI.WPF, so this project's
          unqualified Math.* keeps meaning System.Math. -->
