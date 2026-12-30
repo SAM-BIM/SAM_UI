@@ -181,7 +181,7 @@ namespace SAM.Core.Mollier.UI
                 }
                 if (UIMollierObject is UIMollierPoint)
                 {
-                    return Core.Query.Round(((UIMollierPoint)UIMollierObject).WetBulbTemperature(), 0.01);
+                    return Core.Query.Round(((UIMollierPoint)UIMollierObject).DewPointTemperature(), 0.01);
                 }
                 return default;
             }

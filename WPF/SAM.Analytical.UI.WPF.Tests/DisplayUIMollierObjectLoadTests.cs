@@ -35,5 +35,20 @@ namespace SAM.Analytical.UI.WPF.Tests
             double combinedLoad = display.SensibleLoad.Value + display.LatentLoad.Value;
             Assert.InRange(Math.Abs(totalLoad - combinedLoad), 0.0, Math.Max(1.0, Math.Abs(totalLoad) * 0.05));
         }
+
+        [Fact]
+        public void DewPointTemperature_ForPoint_ShowsDewPointNotWetBulb()
+        {
+            MollierPoint point = new MollierPoint(30.0, 0.010, Standard.Pressure);
+            UIMollierPoint uiPoint = new UIMollierPoint(point);
+            DisplayUIMollierObject display = new DisplayUIMollierObject(uiPoint);
+
+            double expectedDewPoint = SAM.Core.Query.Round(uiPoint.DewPointTemperature(), 0.01);
+
+            Assert.NotNull(display.DewPointTemperature);
+            Assert.Equal(expectedDewPoint, display.DewPointTemperature.Value, 6);
+            Assert.NotNull(display.WetBulbTemperature);
+            Assert.True(display.DewPointTemperature.Value < display.WetBulbTemperature.Value);
+        }
     }
 }
